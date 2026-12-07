@@ -12,7 +12,7 @@ fn main() {
 
 fn get_waypoints() -> std::io::Result<Vec<char>> {
     let res = read_to_string("./input.txt")?;
-    Ok(res.chars().collect())
+    Ok(res.chars().filter(|c| *c != '\n').collect())
 }
 
 fn part1(waypoints:Vec<char>) {
@@ -59,10 +59,9 @@ fn weights_from_waypoint(waypoint: char) -> HashMap<char, u8>{
     }
 }
 
-fn part2(waypoints:Vec<char>) {
+
+fn calc_distance_of_points(waypoints:Vec<char>) -> i32{
     let mut distance = 0;
-    println!("{:?}", waypoints);
-    let col_buf:Vec<char> = vec!['r','o','y','g','b','v'];
 
     let mut weights:HashMap<char, u8> = weights_from_waypoint('r');
     for waypoint in  waypoints {
@@ -77,9 +76,33 @@ fn part2(waypoints:Vec<char>) {
             println!("w:{}, d:{}, s:{}", waypoint,w,distance);
         }
     }
+    distance
+}
+
+fn part2(waypoints:Vec<char>) {
+
+
+    println!("{:?}", waypoints);
+
+    let mut sorted_points = waypoints.clone();
+    sorted_points.sort_by_key(|v|
+        match v {
+            'r' => 1,
+            'o' => 6,
+            'y' => 5,
+            'g' => 4,
+            'b' => 3,
+            'v' => 2,
+            _ => panic!("UNEXPECTED")
+    });
+
+
+
+    println!("{:?}", sorted_points);
+        println!("Pt2 {}", calc_distance_of_points(sorted_points));
 
     // we need to order based on distant to get max
-    //starting on r, going round to r = 6, so grouping all rs to the front
+    // we always are starting on r, going round to r = 6, so grouping all rs to the front
     //
     // eg rybryb
     // weights from 'r':  r = 6, v = 5, b = 4, g = 3, y = 2, o = 1
@@ -90,6 +113,5 @@ fn part2(waypoints:Vec<char>) {
 
 
 
-    println!("Part 2 {}",distance);
 }
 
